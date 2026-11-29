@@ -64,6 +64,9 @@ def _expected_pages() -> set[str]:
         "help/index.html",
         "about/index.html",
         "schedule/index.html",
+        # The addresses that send visitors on to another page (DECISIONS 0049).
+        "contact/index.html",
+        "support/index.html",
     }
     for lg in LEAGUES:
         pages.add(f"{lg.slug}/index.html")

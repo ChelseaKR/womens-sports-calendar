@@ -604,6 +604,12 @@ def _write_html(
     (about_dir / "index.html").write_text(
         site.render_about(base_url=base_url, ga4_id=ga4_id, paid_links=paid_links), encoding="utf-8"
     )
+    for path in site.REDIRECT_PAGES:
+        redirect_dir = out_dir / path.strip("/")
+        redirect_dir.mkdir(exist_ok=True)
+        (redirect_dir / "index.html").write_text(
+            site.render_redirect(path=path, base_url=base_url, ga4_id=ga4_id, paid_links=paid_links), encoding="utf-8"
+        )
 
     for lg in config.LEAGUES:
         games = games_by_league[lg.slug]

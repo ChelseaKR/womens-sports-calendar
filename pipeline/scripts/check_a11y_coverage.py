@@ -31,8 +31,9 @@ PIPELINE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PIPELINE_ROOT / "src"))
 sys.path.insert(0, str(PIPELINE_ROOT))
 
-from scripts.render_a11y_fixtures import FIXTURE_PAGES
+from scripts.render_a11y_fixtures import FIXTURE_PAGES, redirect_fixture_name
 from wsc_pipeline.config import LEAGUES
+from wsc_pipeline.site import REDIRECT_PAGES
 
 
 def expected_paths() -> set[str]:
@@ -51,6 +52,10 @@ def expected_paths() -> set[str]:
             paths.add(f"{league.slug}/{team.slug}/index.html")
     for name in FIXTURE_PAGES:
         paths.add(f"_a11y-fixtures/{name}.html")
+    # A page that only sends visitors on is checked as its fixture, without
+    # the meta refresh (render_a11y_fixtures.py).
+    for path in REDIRECT_PAGES:
+        paths.add(f"_a11y-fixtures/{redirect_fixture_name(path)}")
     return paths
 
 

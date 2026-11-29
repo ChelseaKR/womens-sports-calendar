@@ -31,6 +31,7 @@ sys.path.insert(0, str(PIPELINE_ROOT / "src"))
 from tests.test_schedule_page import _populated, _render
 from tests.test_site_html import _pages
 from wsc_pipeline.config import LEAGUES
+from wsc_pipeline.site import REDIRECT_PAGES
 
 OUT_DIR = PIPELINE_ROOT / "dist" / "_a11y-fixtures"
 
@@ -55,13 +56,24 @@ def main() -> None:
     for lg in LEAGUES:
         for team in lg.teams:
             for former in team.former_slugs:
-                notice = (PIPELINE_ROOT / "dist" / lg.slug / former / "index.html").read_text(encoding="utf-8")
-                kept = [line for line in notice.splitlines(keepends=True) if 'http-equiv="refresh"' not in line]
-                if len(kept) != len(notice.splitlines()) - 1:
-                    raise SystemExit(f"{lg.slug}/{former}: expected exactly one meta refresh line")
-                out_path = OUT_DIR / f"moved-{lg.slug}-{former}.html"
-                out_path.write_text("".join(kept), encoding="utf-8")
-                print(f"wrote {out_path}")
+                _without_refresh(f"{lg.slug}/{former}", f"moved-{lg.slug}-{former}.html")
+    # The same for each address that only sends visitors on (site.REDIRECT_PAGES).
+    for path in REDIRECT_PAGES:
+        _without_refresh(path.strip("/"), redirect_fixture_name(path))
+
+
+def redirect_fixture_name(path: str) -> str:
+    return f"redirect-{path.strip('/')}.html"
+
+
+def _without_refresh(site_dir: str, fixture_name: str) -> None:
+    notice = (PIPELINE_ROOT / "dist" / site_dir / "index.html").read_text(encoding="utf-8")
+    kept = [line for line in notice.splitlines(keepends=True) if 'http-equiv="refresh"' not in line]
+    if len(kept) != len(notice.splitlines()) - 1:
+        raise SystemExit(f"{site_dir}: expected exactly one meta refresh line")
+    out_path = OUT_DIR / fixture_name
+    out_path.write_text("".join(kept), encoding="utf-8")
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":
