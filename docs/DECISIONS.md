@@ -2136,3 +2136,29 @@ Revisit after 28 days of Search Console data on the new title (about
 more impressions and a click-through rate below 1.3%, go back to "add it to
 your calendar". Also revisit when the 2027 WNBA schedule is listed; the
 pages then take the title with games on their own.
+
+## 0049 — /contact/ and /support/ send visitors to /about/ (2026-11-29)
+
+Numbers 0047 and 0048 are held by changes still in review.
+
+**Why:** both addresses returned the 404 page. They are what people and
+review tools try first for a way to reach a site, and /about/ (0043) already
+has that: the removal address and what to write about.
+
+**Decision (Chelsea, 2026-11-29):** each address is a notice page made by
+`site.render_redirect` from `site.REDIRECT_PAGES`, the same shape as the
+notice at a team's former slug (0033): a heading, a plain link to /about/, a
+meta refresh to it with no delay, and noindex. GitHub Pages cannot send a
+real redirect. Like every noindex page here it carries no canonical link
+(`site._base`), and it is not in the sitemap, so neither address is a second
+listing of /about/.
+
+**Enforced by** `tests/test_redirect_pages.py`: both pages are built, are
+noindex, refresh to /about/ and link it; the sitemap and llms.txt name
+neither; `validate_seo` accepts the site, and refuses it when a redirect
+page loses its noindex or the sitemap lists one. `make a11y` checks each
+page without its refresh, as `_a11y-fixtures/redirect-<name>.html`, and
+`scripts/check_a11y_coverage.py` requires both fixtures.
+
+Revisit if /about/ stops saying how to reach the site, or if a real contact
+or support page is wanted.

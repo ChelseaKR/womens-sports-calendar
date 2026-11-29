@@ -79,6 +79,14 @@ ACCESSIBILITY_UPDATED = date(2026, 11, 20)
 TERMS_UPDATED = date(2026, 11, 3)
 HELP_UPDATED = date(2026, 11, 6)
 ABOUT_UPDATED = date(2026, 11, 17)
+# Addresses people guess for a way to reach the site, which only send the
+# visitor on to the page that has it (DECISIONS 0049). Each is a
+# render_redirect notice page: noindex, outside the sitemap, and sent on with
+# a meta refresh, since a static host cannot answer with a real redirect.
+REDIRECT_PAGES: dict[str, tuple[str, str]] = {
+    "/contact/": ("Contact", ABOUT_PATH),
+    "/support/": ("Support", ABOUT_PATH),
+}
 # Who makes the site, as /about/ says it. /terms/ already names her; a test
 # holds the two pages to the same name.
 OPERATOR_NAME = "Chelsea Kelly-Reif"
@@ -167,7 +175,7 @@ def _base(
     analytics_head = ga4_head_snippet(ga4_id, base_url=base_url)
     robots_meta = '<meta name="robots" content="noindex">\n' if noindex else ""
     # An instant client-side redirect, for a page that only points elsewhere
-    # (render_moved_team): a static host cannot send a real redirect.
+    # (render_moved_team, render_redirect): a static host cannot send a real redirect.
     if refresh_to:
         robots_meta += f'<meta http-equiv="refresh" content="0; url={e(refresh_to)}">\n'
     # A noindexed page (the 404) carries no canonical: pointing it at another
@@ -1099,6 +1107,29 @@ def render_moved_team(
         ga4_id=ga4_id,
         paid_links=paid_links,
         refresh_to=new_path,
+    )
+
+
+def render_redirect(*, path: str, base_url: str, ga4_id: str | None = None, paid_links: bool = False) -> str:
+    """A page in REDIRECT_PAGES: a notice with a plain link to the page that
+    has what the address promised, and a meta refresh that sends the browser
+    there. noindex and kept out of the sitemap, like render_moved_team, so
+    the address is never a second listing of the page it points to."""
+    label, target = REDIRECT_PAGES[path]
+    body = f"""<h1>{e(label)} is on the About page</h1>
+<p class="lede moved-notice">How to reach the maker of {e(SITE_NAME)} is on the
+<a href="{e(target)}">About page</a>.</p>
+"""
+    return _base(
+        title=f"{label} | {SITE_NAME}",
+        description=f"How to reach the maker of {SITE_NAME} is on its About page, {base_url}{target}.",
+        canonical_url=f"{base_url}{target}",
+        base_url=base_url,
+        body=body,
+        noindex=True,
+        ga4_id=ga4_id,
+        paid_links=paid_links,
+        refresh_to=target,
     )
 
 

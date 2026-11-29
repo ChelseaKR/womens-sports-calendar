@@ -55,7 +55,7 @@ from typing import Any
 from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as SafeElementTree
 
-from . import config, sitemap, structured_data
+from . import config, site, sitemap, structured_data
 from .site_data import records_dir
 
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -219,9 +219,11 @@ def _check_lastmod(path: str, lastmod: str | None, state: dict[str, sitemap.Page
 def _indexable_pages(dist: Path) -> set[str]:
     """Site paths of every page a search engine should index: every
     <dir>/index.html the build wrote, minus fixture pages and the notice
-    pages at a team's former slugs (config.Team.former_slugs), which point at
-    the current page, are noindex, and are never listed."""
+    pages at a team's former slugs (config.Team.former_slugs) and at the
+    addresses in site.REDIRECT_PAGES, which point at another page, are
+    noindex, and are never listed."""
     former = {f"/{lg.slug}/{slug}/" for lg in config.LEAGUES for team in lg.teams for slug in team.former_slugs}
+    redirects = set(site.REDIRECT_PAGES)
     out = set()
     for page in dist.rglob("index.html"):
         rel = page.relative_to(dist).parent.as_posix()
@@ -231,6 +233,10 @@ def _indexable_pages(dist: Path) -> set[str]:
         if site_path in former:
             if not _parse_page(page).noindex:
                 raise SeoError(f"{page}: the notice page at a former slug must be noindex")
+            continue
+        if site_path in redirects:
+            if not _parse_page(page).noindex:
+                raise SeoError(f"{page}: a page that sends visitors elsewhere must be noindex")
             continue
         parsed = _parse_page(page)
         if parsed.noindex and _lists_no_game(dist, site_path):

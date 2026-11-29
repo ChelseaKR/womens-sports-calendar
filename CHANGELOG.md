@@ -23,6 +23,10 @@ archived and private.
   covers, where its games come from, who makes it, how it earns money and
   how to reach her. Every statement on it comes from what the site already
   says elsewhere (DECISIONS 0043).
+- `/contact/` and `/support/`, which returned the 404 page, now send the
+  visitor to `/about/`, which says how to reach the site's maker. Each is a
+  noindex page with a plain link to `/about/` and a meta refresh to it, and
+  neither is in the sitemap (DECISIONS 0049).
 
 ### Changed
 
