@@ -2162,3 +2162,26 @@ page without its refresh, as `_a11y-fixtures/redirect-<name>.html`, and
 
 Revisit if /about/ stops saying how to reach the site, or if a real contact
 or support page is wanted.
+
+## 0050 — Ticketmaster declined again; money work stops and the site stays a free utility (2026-12-07)
+
+**Why:** Chelsea reapplied to Ticketmaster's affiliate program on 2026-11-29.
+It was declined on 2026-12-02. Her rule of 2026-11-17 was that a third
+decline ends money work on this site, and 0024 allows no other way to earn
+while the Ticketmaster Discovery API is the data source. The notice says a
+site classed as Extra Small or Small in Impact cannot be accepted; it does
+not say which reason applied.
+
+Measured over the 28 days to 2026-12-06 (GA4): 9 `ticket_click` events from
+5 users, none to a Ticketmaster address (AXS 4, a team's own ticket page 3,
+the PWHL's team ticket pages 2). An approval would have paid nothing on
+those clicks.
+
+**Decision:** no further affiliate applications, links, tip links or ads, and
+no feature built to earn. The site keeps running as it is. The dormant
+affiliate code (0018) stays, switched off. Fixes, security updates and
+removal requests continue.
+
+Revisit only if, in some 28 days, at least 50 `ticket_click` events go to
+Ticketmaster addresses and Impact no longer classes the site as Small, or if
+a second data source passes 0003.
