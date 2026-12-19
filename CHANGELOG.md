@@ -18,6 +18,11 @@ archived and private.
   12 of them with home games. 13 teams link their school's ticket page;
   Arizona, Baylor and West Virginia have none on their school's own site.
   Kansas ignores Arkansas games (DECISIONS 0051).
+- Nine Big 12 schools' home-game ticket links go to the Paciolan store their
+  own athletics site links: BYU, Colorado, Houston, Kansas State, Oklahoma
+  State, TCU, Texas Tech, Utah and West Virginia (DECISIONS 0013, amended
+  2026-12-19). Arizona State and Cincinnati keep the Ticketmaster event
+  link.
 - A draft Accessibility Conformance Report, `docs/a11y/ACR.md`, based on the
   VPAT 2.5 Rev WCAG edition: every WCAG 2.2 A and AA criterion, with the
   evidence for each and the human screen-reader walkthrough still to do.

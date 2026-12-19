@@ -379,6 +379,28 @@ What changes:
   is an Account Manager store on am.ticketmaster.com
   (`tests/test_sellers.py`). Missouri home-game links now go to that
   store instead of a Ticketmaster event listing, like every other entry.
+
+  *Amended 2026-12-19 (owner decision, the follow-up 0051 named):* nine
+  Big 12 schools are in the table as Paciolan, each with evidence checked
+  2026-12-19: BYU, Colorado, Houston, Kansas State, Oklahoma State, TCU,
+  Texas Tech, Utah and West Virginia. Each link is the store page the
+  school's own athletics site links, read with a generic user agent after
+  checking robots.txt, with any tracking parameters dropped. Kansas State's
+  and Utah's stores answered with a bot check, so, as for Missouri, those
+  two pages were not read; the school's link to them was. Texas Tech's is
+  its all-sports store page (no women's-basketball-only page found), as for
+  Texas A&M. Left out:
+
+  - Arizona State: sundevils.com's single-game "Buy now" goes to a
+    ticketmaster.com page, not its Account Manager store (that is for
+    season-ticket holders), and that page lists its home games as "Sun
+    Devil Women's Basketball v <opponent>". The gap is the search name,
+    not the seller, so a row would misstate who sells the games.
+  - Cincinnati: gobearcats.com's single-game link goes to its Account
+    Manager store (am.ticketmaster.com/bearcats), but the Discovery API
+    lists Cincinnati's home games (0051), so the Account Manager wording
+    ("a school store whose games Ticketmaster's public listings leave out")
+    would be false for it.
 - **Links are plain, with no affiliate IDs.**
   `sellers.AFFILIATE_LINK_TEMPLATES` is the single place one would be added
   once [moved to private strategy notes]. The footer's disclosure is rendered from that same table,
@@ -2250,3 +2272,9 @@ pages indexed and shown in Search Console.
 
 Revisit: re-check the ticket links at the start of next season, and the
 four schools with no listed home game after the follow-up seller rows.
+
+*Amended 2026-12-19:* the follow-up seller rows are in 0013. They correct
+one line above: Arizona State's single-game tickets are on a
+ticketmaster.com page, not its Account Manager store, under the name "Sun
+Devil Women's Basketball v <opponent>". Whether its keywords should search
+that name is left for a measurement run (0022); it has no seller row.

@@ -286,7 +286,7 @@ def test_every_seller_table_url_is_https_and_every_key_is_a_site_team():
     from urllib.parse import urlparse
 
     site_teams = {(lg.slug, t.slug) for lg in LEAGUES for t in lg.teams}
-    assert len(sellers.PRIMARY_SELLERS) == 46
+    assert len(sellers.PRIMARY_SELLERS) == 55
     for key, seller in sellers.PRIMARY_SELLERS.items():
         assert key in site_teams, key
         parsed = urlparse(seller.team_page_url)

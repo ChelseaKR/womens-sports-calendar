@@ -416,6 +416,77 @@ PRIMARY_SELLERS: dict[tuple[str, str], Seller] = {
             "vucommodores.com/wbb-ticketing links this vucommodores.evenue.net single-game page. Checked 2026-11-05."
         ),
     ),
+    ("ncaaw-big-12", "byu-cougars-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://byutickets.evenue.net/events/WBB",
+        evidence=(
+            "byucougars.com's women's basketball page and tickets.byu.edu/womens-basketball link this "
+            "byutickets.evenue.net single-game page. Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "colorado-buffaloes-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://cubuffs.evenue.net/list/WB",
+        evidence=(
+            "cubuffs.com's women's basketball ticket page links this cubuffs.evenue.net page. Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "houston-cougars-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://uh.evenue.net/list/WB",
+        evidence=("uhcougars.com's women's basketball ticket page links this uh.evenue.net page. Checked 2026-12-19."),
+    ),
+    ("ncaaw-big-12", "kansas-state-wildcats-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://kstatesports.evenue.net/events/WBSG",
+        evidence=(
+            "kstatesports.com's women's basketball ticket page links this "
+            "kstatesports.evenue.net single-game page; kstatesports.evenue.net "
+            "answers a plain client with a bot check, so the page itself was "
+            "not read. Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "oklahoma-state-cowgirls-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://okstate.evenue.net/list/WB",
+        evidence=(
+            "okstate.com's women's basketball page and okstate.com/tickets link "
+            "this okstate.evenue.net page. Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "tcu-horned-frogs-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://gofrogs.evenue.net/list/WB",
+        evidence=("gofrogs.com's women's basketball page links this gofrogs.evenue.net page. Checked 2026-12-19."),
+    ),
+    ("ncaaw-big-12", "texas-tech-red-raiders-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://texastech.evenue.net/list/GS",
+        evidence=(
+            "texastech.com's women's basketball page links texastech.evenue.net "
+            "(groupCode=GS), which opens this page (all sports; no "
+            "women's-basketball-only page found). Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "utah-utes-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://utahutes.evenue.net/events/WBSING",
+        evidence=(
+            "utahutes.com's women's basketball schedule links this "
+            "utahutes.evenue.net single-game page; utahutes.evenue.net answers "
+            "a plain client with a bot check, so the page itself was not read. "
+            "Checked 2026-12-19."
+        ),
+    ),
+    ("ncaaw-big-12", "west-virginia-mountaineers-womens-basketball"): Seller(
+        name="Paciolan",
+        team_page_url="https://wvugame.evenue.net/events/womens-basketball-single-games",
+        evidence=(
+            "wvusports.com's women's basketball schedule links this "
+            "wvugame.evenue.net single-game page, and wvusports.com/tickets "
+            "redirects to wvugame.evenue.net. Checked 2026-12-19."
+        ),
+    ),
 }
 
 # The owner's Impact tracking links (DECISIONS 0018), one per programme,

@@ -17,7 +17,7 @@ import pytest
 from icalendar import Calendar
 
 from wsc_pipeline import build as build_module
-from wsc_pipeline import config, feeds, official_tickets, site_data
+from wsc_pipeline import config, feeds, official_tickets, sellers, site_data
 from wsc_pipeline.config import league_by_slug
 from wsc_pipeline.normalize import normalize_event, team_is_participant_as_any
 
@@ -91,6 +91,56 @@ def test_every_big_12_school_but_three_links_its_official_ticket_page():
         page = official_tickets.team_page(BIG_12.slug, team.slug)
         if page is not None:
             assert official_tickets.BIG_12_CHECKED_ON in page.evidence, team.slug
+
+
+# --- seller rows (DECISIONS 0013, amended 2026-12-19) ----------------------------------------------------------
+
+# The nine schools whose own athletics site links a Paciolan store, checked
+# 2026-12-19. Arizona State and Cincinnati are left out on purpose: Arizona
+# State's single-game button goes to a ticketmaster.com page, and
+# Cincinnati's Account Manager store sells games the Discovery API lists.
+BIG_12_PACIOLAN = {
+    "byu-cougars-womens-basketball": "byutickets.evenue.net",
+    "colorado-buffaloes-womens-basketball": "cubuffs.evenue.net",
+    "houston-cougars-womens-basketball": "uh.evenue.net",
+    KANSAS_STATE_SLUG: "kstatesports.evenue.net",
+    "oklahoma-state-cowgirls-womens-basketball": "okstate.evenue.net",
+    "tcu-horned-frogs-womens-basketball": "gofrogs.evenue.net",
+    "texas-tech-red-raiders-womens-basketball": "texastech.evenue.net",
+    UTAH_SLUG: "utahutes.evenue.net",
+    "west-virginia-mountaineers-womens-basketball": "wvugame.evenue.net",
+}
+
+
+def test_big_12_seller_rows_are_the_checked_paciolan_stores():
+    in_table = {slug for (league, slug) in sellers.PRIMARY_SELLERS if league == BIG_12.slug}
+    assert in_table == set(BIG_12_PACIOLAN)
+    for slug, host in BIG_12_PACIOLAN.items():
+        seller = sellers.PRIMARY_SELLERS[(BIG_12.slug, slug)]
+        assert seller.name == "Paciolan", slug
+        assert seller.team_page_url.startswith(f"https://{host}/"), slug
+        assert "?" not in seller.team_page_url, slug  # no tracking parameters copied from the school's link
+        assert "Checked 2026-12-19." in seller.evidence, slug
+        assert seller.contrast == "not Ticketmaster", slug
+    assert sellers.team_primary_seller(BIG_12.slug, ARIZONA_STATE_SLUG) is None
+    assert sellers.team_primary_seller(BIG_12.slug, "cincinnati-bearcats-womens-basketball") is None
+
+
+def test_a_big_12_home_game_links_the_schools_store_and_an_away_game_does_not():
+    utah = _team(UTAH_SLUG)
+
+    def buy(name: str) -> dict[str, str] | None:
+        raw = make_raw_event(event_id="B12-UT", name=name, url="https://www.ticketmaster.com/event/B12-UT")
+        game = normalize_event(raw, league_slug=BIG_12.slug, tracked_team_slug=utah.slug, tracked_team_name=utah.name)
+        assert game is not None
+        return sellers.buy_link(game)
+
+    home = buy("Utah Utes Womens Basketball vs Baylor Bears Womens Basketball")
+    assert home is not None
+    assert home["url"] == "https://utahutes.evenue.net/events/WBSING" and home["seller"] == "Paciolan"
+    away = buy("Baylor Bears Womens Basketball vs Utah Utes Womens Basketball")
+    assert away is not None
+    assert away["url"] == "https://www.ticketmaster.com/event/B12-UT"
 
 
 # --- schools whose names hold another's ------------------------------------------------------------------------
