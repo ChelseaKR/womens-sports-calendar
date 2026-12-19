@@ -341,17 +341,28 @@ def test_main_writes_counts_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert main(["--out", str(tmp_path / "out")], wiki=wiki, tm=_tm_client()) == 0
     written = (tmp_path / "out" / "gap.md").read_text() + (tmp_path / "out" / "gap.json").read_text()
     assert summary.read_text().strip() == (tmp_path / "out" / "gap.md").read_text().strip()
-    json.loads((tmp_path / "out" / "gap.json").read_text())
+    report = json.loads((tmp_path / "out" / "gap.json").read_text())
+    # The run is pinned to TODAY (see _measure_with), so the fixture's
+    # December games are still upcoming and are really counted: the leak
+    # check below reads a report that saw them, whatever the wall clock says.
+    assert report["counted_from"] == TODAY.isoformat()
+    assert report["generated_at"] == NOW.isoformat()
+    assert report["shared_games"] >= 1
     # No date, opponent or venue from either source is written.
     for leaked in ("2026-12-01", "December", "Montreal", "Gainbridge", "Indianapolis", "F1", "ticketmaster.com/event"):
         assert leaked not in written, leaked
 
 
 def _measure_with(sources: tuple[WikiSource, ...]) -> Any:
+    """measure() over `sources`, pinned to TODAY and NOW. main() reads the
+    wall clock; unpinned, the fixture's dates drift into the past and, on
+    2026-12-01, the run date itself matched a fixture date and failed the
+    leak check (the nightly pages build of 2026-12-01, #113)."""
     real = measure
 
     def run(wiki: WikipediaClient, tm: DiscoveryClient | None, today: date, *, generated_at: datetime) -> Any:
-        return real(wiki, tm, today, generated_at=generated_at, sources=sources)
+        del today, generated_at  # the wall clock main() read
+        return real(wiki, tm, TODAY, generated_at=NOW, sources=sources)
 
     return run
 

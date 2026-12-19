@@ -46,3 +46,4 @@ within 7 days (SEV3: 14 days), blameless, with these sections:
 ```
 
 - 2026-11-18, SEV2: [live listings went past the 30-hour SLA after one feed read returned HTTP 503](2026-11-18-stale-listings-503.md) (#105).
+- 2026-12-01, SEV2: [live listings went past the 30-hour SLA after a test failed on its fixture date](2026-12-01-stale-listings-clock-test.md) (#113).
