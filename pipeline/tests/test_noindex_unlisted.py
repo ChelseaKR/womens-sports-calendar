@@ -35,7 +35,14 @@ BIG_TEN = "/ncaaw-big-ten/"
 # The same for the SEC league page and Georgia (DECISIONS 0023).
 GEORGIA = "/ncaaw-sec/georgia-bulldogs-womens-basketball/"
 SEC = "/ncaaw-sec/"
-EMPTY = (BIG_TEN, RUTGERS, SEC, GEORGIA)
+# The same for the Big 12 league page and its three schools with no
+# official ticket page (DECISIONS 0051).
+BIG_12 = "/ncaaw-big-12/"
+BIG_12_NO_LINK = tuple(
+    f"/ncaaw-big-12/{slug}-womens-basketball/"
+    for slug in ("arizona-wildcats", "baylor-bears", "west-virginia-mountaineers")
+)
+EMPTY = (BIG_TEN, RUTGERS, SEC, GEORGIA, BIG_12, *BIG_12_NO_LINK)
 # Empty but indexable: each links its team's official ticket page.
 EMPTY_TEAMS_WITH_TICKETS = ("/wnba/chicago-sky/", "/nwsl/angel-city/", "/ausl/chicago-bandits/")
 # Empty but indexable: links the league's official ticket page.
@@ -44,8 +51,8 @@ EMPTY_WITH_TICKETS = (*EMPTY_TEAMS_WITH_TICKETS, AUSL)
 ALL_TEAMS = sum(len(lg.teams) for lg in config.LEAGUES)
 # Indexable in the fixture: home, privacy, accessibility, terms, help, about, schedule, the
 # 3 leagues that list a game, the AUSL league page, and every team page but
-# Rutgers's and Georgia's.
-INDEXABLE = 7 + 3 + 1 + ALL_TEAMS - 2
+# Rutgers's, Georgia's and the three Big 12 schools' with no ticket link.
+INDEXABLE = 7 + 3 + 1 + ALL_TEAMS - 2 - len(BIG_12_NO_LINK)
 OFFICIAL_SECTION = '<section class="official-tickets"'
 
 

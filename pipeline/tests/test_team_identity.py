@@ -141,6 +141,25 @@ PUBLISHED_SLUGS: dict[str, tuple[str, ...]] = {
         "texas-am-aggies-womens-basketball",
         "vanderbilt-commodores-womens-basketball",
     ),
+    # Big 12 women's basketball, first published by DECISIONS 0051.
+    "ncaaw-big-12": (
+        "arizona-wildcats-womens-basketball",
+        "arizona-state-sun-devils-womens-basketball",
+        "baylor-bears-womens-basketball",
+        "byu-cougars-womens-basketball",
+        "cincinnati-bearcats-womens-basketball",
+        "colorado-buffaloes-womens-basketball",
+        "houston-cougars-womens-basketball",
+        "iowa-state-cyclones-womens-basketball",
+        "kansas-jayhawks-womens-basketball",
+        "kansas-state-wildcats-womens-basketball",
+        "oklahoma-state-cowgirls-womens-basketball",
+        "tcu-horned-frogs-womens-basketball",
+        "texas-tech-lady-raiders-womens-basketball",
+        "ucf-knights-womens-basketball",
+        "utah-utes-womens-basketball",
+        "west-virginia-mountaineers-womens-basketball",
+    ),
 }
 
 # The UIDs in every non-empty feed of the fixture site (tests/fixture_site.py),
@@ -212,7 +231,7 @@ def test_the_published_slug_list_has_every_team_configured_today():
     """So a slug that is configured but was never pinned cannot slip through:
     add it to PUBLISHED_SLUGS the day it first publishes."""
     assert {k: set(v) for k, v in PUBLISHED_SLUGS.items()} == _configured_slugs()
-    assert sum(len(v) for v in PUBLISHED_SLUGS.values()) == 88
+    assert sum(len(v) for v in PUBLISHED_SLUGS.values()) == 104
     assert _former_slugs() == {
         ("wnba", "connecticut-sun"),
         ("pwhl", "pwhl-detroit"),

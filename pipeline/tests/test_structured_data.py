@@ -194,9 +194,10 @@ def test_validator_passes_the_fixture_site_and_counts_its_events(fixture_dist: P
     # Home, privacy, accessibility, terms, help, about, schedule; the 3 leagues that list a game;
     # the empty AUSL league page and every team page but Rutgers's and Georgia's: an empty
     # page with an official ticket link stays indexed (DECISIONS 0020, 0021).
-    # The empty Big Ten and SEC league pages, Rutgers and Georgia (empty, no
-    # official link) are noindex and unlisted.
-    assert pages == 7 + 3 + 1 + sum(len(lg.teams) for lg in config.LEAGUES) - 2
+    # The empty Big Ten, SEC and Big 12 league pages, Rutgers, Georgia,
+    # Arizona, Baylor and West Virginia (empty, no official link) are noindex
+    # and unlisted.
+    assert pages == 7 + 3 + 1 + sum(len(lg.teams) for lg in config.LEAGUES) - 5
     # Aces 5 + Storm 1 + Thorns 1 + Sceptres 1 on team pages; WNBA 5, NWSL 1
     # and PWHL 1 on league pages (the Aces/Storm game once); and 6 more on the
     # pages of tracked opponents, which every fetched event is matched against

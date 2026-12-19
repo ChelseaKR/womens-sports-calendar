@@ -33,6 +33,13 @@ measured on the Discovery API before it was added (the measure-leagues
 workflow, run on the branch that added it): Georgia is "Georgia Bulldogs",
 not "Georgia Lady Bulldogs", which found 2 events and matched none.
 
+NCAA women's basketball (Big 12) was added 2026-12-19 (docs/DECISIONS.md 0051)
+the same way, with the Big 12's 16 members for 2026-27 (big12sports.com's
+women's basketball standings, read 2026-12-19), once the SEC pages had been
+indexed and shown in search (the 0023 condition). The keywords were measured
+on the Discovery API first; Kansas also excludes Arkansas, whose name holds
+"Kansas".
+
 WPBL (Women's Pro Baseball League) was examined 2026-09-16 (docs/DECISIONS.md
 0011) and NOT added: it is a real, currently operating league with fixed
 team franchises, so team identity was never the blocker, and licensing was
@@ -47,7 +54,7 @@ listing in a 16-club spot-check -- see LEAGUES_EXAMINED_NOT_INCLUDED below.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 
@@ -259,6 +266,12 @@ COLLEGE_DIRECTION_PREFIXES: tuple[str, ...] = (
     "Middle",
     "Southeast",
 )
+
+
+# Kansas's exclusions beyond the directions: "Kansas women's basketball" is
+# a phrase inside "Arkansas women's basketball", so without these an
+# Arkansas game would be a Kansas game (DECISIONS 0022, 0051).
+KANSAS_IS_NOT: tuple[str, ...] = ("Arkansas women's basketball", "Arkansas Razorbacks Womens Basketball")
 
 
 def _college_team(
@@ -565,21 +578,67 @@ LEAGUES: tuple[League, ...] = (
         title_name="SEC women's basketball",
         short_name="SEC",
     ),
+    League(
+        slug="ncaaw-big-12",
+        name="NCAA Women's Basketball (Big 12)",
+        country_codes=("US",),
+        teams=(
+            _college_team("arizona-wildcats-womens-basketball", "Arizona", "Wildcats"),
+            _college_team("arizona-state-sun-devils-womens-basketball", "Arizona State", "Sun Devils"),
+            _college_team("baylor-bears-womens-basketball", "Baylor", "Bears"),
+            _college_team("byu-cougars-womens-basketball", "BYU", "Cougars"),
+            _college_team("cincinnati-bearcats-womens-basketball", "Cincinnati", "Bearcats"),
+            _college_team("colorado-buffaloes-womens-basketball", "Colorado", "Buffaloes"),
+            _college_team("houston-cougars-womens-basketball", "Houston", "Cougars"),
+            _college_team("iowa-state-cyclones-womens-basketball", "Iowa State", "Cyclones"),
+            # "Kansas women's basketball" is inside "Arkansas women's
+            # basketball" (an SEC school), so Arkansas's names are not Kansas.
+            replace(
+                _college_team("kansas-jayhawks-womens-basketball", "Kansas", "Jayhawks"),
+                not_this_team=(
+                    *(f"{d} Kansas women's basketball" for d in COLLEGE_DIRECTION_PREFIXES),
+                    *KANSAS_IS_NOT,
+                ),
+            ),
+            _college_team("kansas-state-wildcats-womens-basketball", "Kansas State", "Wildcats"),
+            _college_team("oklahoma-state-cowgirls-womens-basketball", "Oklahoma State", "Cowgirls"),
+            _college_team("tcu-horned-frogs-womens-basketball", "TCU", "Horned Frogs"),
+            _college_team("texas-tech-lady-raiders-womens-basketball", "Texas Tech", "Lady Raiders"),
+            _college_team("ucf-knights-womens-basketball", "UCF", "Knights"),
+            _college_team("utah-utes-womens-basketball", "Utah", "Utes"),
+            _college_team("west-virginia-mountaineers-womens-basketball", "West Virginia", "Mountaineers"),
+        ),
+        schedule_source_used=False,
+        schedule_source_note=(
+            "No NCAA women's basketball schedule source -- not NCAA.com, "
+            "not NCAA.org, not big12sports.com, not any school's athletics "
+            "site -- is used, for the same reasons as the Big Ten. Games "
+            "below are Ticketmaster Discovery API listings for Big 12 "
+            "women's basketball teams, not any NCAA, conference or school "
+            "feed. Limited to the Big 12's 16 teams."
+        ),
+        sport="Basketball",
+        organization_name="Big 12 Conference",
+        title_name="Big 12 women's basketball",
+        short_name="Big 12",
+    ),
 )
 
 LEAGUES_EXAMINED_NOT_INCLUDED: tuple[dict[str, str], ...] = (
     {
         "name": (
-            "NCAA women's basketball outside the Big Ten and the SEC, and NCAA women's sports other than basketball"
+            "NCAA women's basketball outside the Big Ten, the SEC and the Big 12, and NCAA women's sports "
+            "other than basketball"
         ),
         "reason": (
             "Big Ten women's basketball is a tracked league (see above) via "
             "Ticketmaster team-keyword search, same as WNBA/NWSL/PWHL/AUSL "
-            "-- added 2026-09-16, and the SEC added 2026-11-02, after confirming "
+            "-- added 2026-09-16, the SEC added 2026-11-02 and the Big 12 added "
+            "2026-12-19, after confirming "
             "real Ticketmaster inventory (dedicated '<School> Womens "
             "Basketball' artist pages carrying real dated 2026-27 games) "
             "across Big Ten programs, not just a couple of blue bloods. The "
-            "other ~316 Division I women's basketball programs, and every "
+            "other ~300 Division I women's basketball programs, and every "
             "NCAA women's sport other than basketball (soccer, volleyball, "
             "softball, etc.), remain untracked. Not a licensing gap -- "
             "NCAA.com's and NCAA.org's Terms of Service ban commercial "

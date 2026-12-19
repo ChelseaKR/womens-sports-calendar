@@ -37,6 +37,11 @@ from .test_analytics import _LOADED, BASE_URL, TEST_ID, _link, _run_snippet, _sc
 NO_OFFICIAL_PAGE = {
     ("ncaaw-big-ten", "rutgers-scarlet-knights-womens-basketball"),
     ("ncaaw-sec", "georgia-bulldogs-womens-basketball"),
+    # Each site's ticket links go only to its Paciolan store or a resale
+    # marketplace (DECISIONS 0051).
+    ("ncaaw-big-12", "arizona-wildcats-womens-basketball"),
+    ("ncaaw-big-12", "baylor-bears-womens-basketball"),
+    ("ncaaw-big-12", "west-virginia-mountaineers-womens-basketball"),
 }
 
 WNBA = next(lg for lg in LEAGUES if lg.slug == "wnba")
@@ -66,7 +71,12 @@ def test_every_url_is_plain_https_with_evidence():
     pages = [*official_tickets.OFFICIAL_TEAM_TICKETS.values(), *official_tickets.OFFICIAL_LEAGUE_TICKETS.values()]
     for page in pages:
         assert page.url.startswith("https://") and "?" not in page.url and "#" not in page.url, page.url
-        checked = (official_tickets.CHECKED_ON, official_tickets.SEC_CHECKED_ON, official_tickets.COMETS_CHECKED_ON)
+        checked = (
+            official_tickets.CHECKED_ON,
+            official_tickets.SEC_CHECKED_ON,
+            official_tickets.BIG_12_CHECKED_ON,
+            official_tickets.COMETS_CHECKED_ON,
+        )
         assert any(day in page.evidence for day in checked) or "fetched" in page.evidence, page.url
     official_tickets._check()
 

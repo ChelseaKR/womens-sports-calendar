@@ -241,10 +241,11 @@ def test_candidate_registry_is_sound() -> None:
     tracked = {lg.slug for lg in config.LEAGUES}
     slugs = [c.league.slug for c in CANDIDATES]
     assert len(slugs) == len(set(slugs))
-    # The SEC and the Big Ten are tracked; they stay candidates so the
-    # workflow can re-measure the rosters the site ships, and they are those.
-    assert tracked & set(slugs) == {"ncaaw-sec", "ncaaw-big-ten"}
-    for slug in ("ncaaw-sec", "ncaaw-big-ten"):
+    # The SEC, the Big Ten and the Big 12 are tracked; they stay candidates
+    # so the workflow can re-measure the rosters the site ships, and they are
+    # those.
+    assert tracked & set(slugs) == {"ncaaw-sec", "ncaaw-big-ten", "ncaaw-big-12"}
+    for slug in ("ncaaw-sec", "ncaaw-big-ten", "ncaaw-big-12"):
         assert next(c for c in CANDIDATES if c.league.slug == slug).league is config.league_by_slug(slug)
     assert set(slugs) == {
         "ncaaw-sec",
@@ -311,17 +312,15 @@ def test_middle_tennessee_is_not_a_tennessee_softball_game() -> None:
 
 
 def test_probe_names_are_searched_and_their_home_games_counted() -> None:
-    texas_tech = _team("ncaaw-big-12", "Texas Tech")
-    assert texas_tech.search_names == ("Texas Tech Red Raiders Womens Basketball", "Texas Tech Women's Basketball")
-    RESPONSES["Texas Tech Women's Basketball"] = [
-        _event("TT-1", "Texas Tech Women's Basketball vs Baylor Women's Basketball")
-    ]
+    clemson = _team("ncaaw-acc", "Clemson")
+    assert clemson.search_names == ("Clemson Women's Basketball",)
+    RESPONSES["Clemson Women's Basketball"] = [_event("CL-1", "Clemson Women's Basketball vs Duke Women's Basketball")]
     try:
         client, seen = _client()
-        result = measure_candidate(client, _candidate("b12", (texas_tech,)), TODAY)
+        result = measure_candidate(client, _candidate("acc", (clemson,)), TODAY)
     finally:
-        del RESPONSES["Texas Tech Women's Basketball"]
-    assert seen == list(texas_tech.all_names)  # one request per name
+        del RESPONSES["Clemson Women's Basketball"]
+    assert seen == list(clemson.all_names)  # one request per name
     assert (result.teams[0].attributed, result.teams[0].home_games) == (1, 1)
 
 

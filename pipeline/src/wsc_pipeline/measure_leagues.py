@@ -13,9 +13,9 @@ module, and an error is recorded as "failed", never as a number. A team that
 was not measured (failed, over the request cap, or no confirmed team name) is
 shown as not measured, never as 0 events (absence is not a value).
 
-The SEC was added to config.LEAGUES on 2026-11-02 (DECISIONS 0023); its
-candidate is now that league, so a run re-measures exactly what the nightly
-build fetches. The other candidate rosters below were read on 2026-11-02. The college keywords
+The SEC was added to config.LEAGUES on 2026-11-02 (DECISIONS 0023) and the
+Big 12 on 2026-12-19 (DECISIONS 0051); each candidate is now that league, so
+a run re-measures exactly what the nightly build fetches. The other candidate rosters below were read on 2026-11-02. The college keywords
 follow the Big Ten pattern ("<School> <Mascot> Womens Basketball", with a
 "<School> women's basketball" title name, DECISIONS 0010). They were NOT
 checked against Ticketmaster's artist pages first, so a team with 0 events
@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any
 
 from .build import _search_team, attribute_games
-from .config import COLLEGE_DIRECTION_PREFIXES, League, Team, _college_team, league_by_slug
+from .config import COLLEGE_DIRECTION_PREFIXES, KANSAS_IS_NOT, League, Team, _college_team, league_by_slug
 from .normalize import Game, event_names_team, normalize_event
 from .site_data import tracked_team_is_home
 from .ticketmaster import DiscoveryClient, TicketmasterFetchError
@@ -63,7 +63,7 @@ OVER_CAP = "skipped: request cap reached"
 # Southeast Missouri). Collisions that are not a direction:
 # "kansas women s basketball" is inside "arkansas women s basketball".
 _EXTRA_COLLISIONS: dict[str, tuple[str, ...]] = {
-    "Kansas": ("Arkansas women's basketball", "Arkansas Razorbacks Womens Basketball"),
+    "Kansas": KANSAS_IS_NOT,
 }
 
 
@@ -206,53 +206,13 @@ CANDIDATES: tuple[Candidate, ...] = (
         source="ACC membership for 2026-27 (18 schools).",
         league_keyword="ACC Women's Basketball Tournament",
     ),
+    # The Big 12 as config.LEAGUES ships it (DECISIONS 0051). Before it was
+    # added, the 2026-12-19 run of the candidate roster with seven probe
+    # names (run 50507615891) counted 124 upcoming events, all 16 teams with
+    # at least one and 12 with home games.
     Candidate(
-        _league(
-            "ncaaw-big-12",
-            "NCAA Women's Basketball (Big 12)",
-            _college_teams(
-                {
-                    "Arizona": "Wildcats",
-                    "Arizona State": "Sun Devils",
-                    "Baylor": "Bears",
-                    "BYU": "Cougars",
-                    "Cincinnati": "Bearcats",
-                    "Colorado": "Buffaloes",
-                    "Houston": "Cougars",
-                    "Iowa State": "Cyclones",
-                    "Kansas": "Jayhawks",
-                    "Kansas State": "Wildcats",
-                    "Oklahoma State": "Cowgirls",
-                    "TCU": "Horned Frogs",
-                    "Texas Tech": "Lady Raiders",
-                    "UCF": "Knights",
-                    "Utah": "Utes",
-                    "West Virginia": "Mountaineers",
-                },
-                # The seven with no listed home game on 2026-11-03
-                # (returned / attributed: ASU 26/7, Iowa State 27/7,
-                # Cincinnati 22/5, BYU 6/6, Oklahoma State 9/3, TCU 10/6,
-                # Texas Tech 1/0). The women's teams are the Cowgirls and
-                # Lady Raiders; the schools' other teams are the Cowboys and
-                # Red Raiders, which Ticketmaster may use for both.
-                {
-                    "Arizona State": _Probe(("Arizona State Women's Basketball",)),
-                    "Iowa State": _Probe(("Iowa State Women's Basketball",)),
-                    "Cincinnati": _Probe(("Cincinnati Women's Basketball",)),
-                    "BYU": _Probe(("BYU Women's Basketball",)),
-                    "Oklahoma State": _Probe(
-                        ("Oklahoma State Cowboys Womens Basketball", "Oklahoma State Women's Basketball"),
-                        ("Cowboys",),
-                    ),
-                    "TCU": _Probe(("TCU Women's Basketball",)),
-                    "Texas Tech": _Probe(
-                        ("Texas Tech Red Raiders Womens Basketball", "Texas Tech Women's Basketball"),
-                        ("Red Raiders",),
-                    ),
-                },
-            ),
-        ),
-        source="Big 12 membership for 2026-27 (16 schools).",
+        league_by_slug("ncaaw-big-12"),
+        source="The Big 12 as tracked in config.LEAGUES (16 schools, 2026-27).",
         league_keyword="Big 12 Women's Basketball Championship",
     ),
     Candidate(

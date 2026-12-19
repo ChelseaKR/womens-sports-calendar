@@ -905,7 +905,7 @@ def _breadcrumb(trail: list[tuple[str, str]], current: str) -> str:
 
 
 def _league_list_text(names: list[str]) -> str:
-    """ "WNBA, NWSL, PWHL, AUSL, Big Ten or SEC"."""
+    """ "WNBA, NWSL, PWHL, AUSL, Big Ten, SEC or Big 12"."""
     if len(names) <= 1:
         return "".join(names)
     return f"{', '.join(names[:-1])} or {names[-1]}"
@@ -1030,6 +1030,10 @@ them):</p>
                 "Google, Apple or Outlook calendar. Updated nightly.",
                 f"Find your {short_league_names} team's next listed home game and add its schedule to "
                 "Google, Apple or Outlook calendar. Updated nightly.",
+                # Seven leagues' short names leave no room for "Updated
+                # nightly." (DECISIONS 0051).
+                f"Find your {short_league_names} team's next listed home game and add its schedule to "
+                "Google, Apple or Outlook calendar.",
                 "Add your team's schedule to Google, Apple or Outlook calendar. Updated nightly. No account.",
             ],
             DESCRIPTION_MAX,
@@ -1794,7 +1798,15 @@ def render_schedule(
 """
     return _base(
         title=f"The week ahead in every league | {SITE_NAME}",
-        description=f"Every listed {_names_and([lg['name'] for lg in leagues])} game for the week ahead, day by day.",
+        description=_fit(
+            [
+                f"Every listed {_names_and([lg['name'] for lg in leagues])} game for the week ahead, day by day.",
+                # Seven leagues' full names no longer fit (DECISIONS 0051).
+                f"Every listed {_names_and([league_names_for(lg['slug'], lg['name'])[1] for lg in leagues])} "
+                "game for the week ahead, day by day, by the venue's local date and time.",
+            ],
+            DESCRIPTION_MAX,
+        ),
         canonical_url=f"{base_url}{SCHEDULE_PATH}",
         base_url=base_url,
         body=body,

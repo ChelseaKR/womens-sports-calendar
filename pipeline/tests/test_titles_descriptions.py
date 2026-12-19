@@ -131,7 +131,7 @@ def test_every_configured_team_fits_with_the_longest_opponent(scenario: str):
         assert len(description) <= DESCRIPTION_MAX, description
         titles.append(title)
         descriptions.append(description)
-    assert len(set(titles)) == len(titles) == 83
+    assert len(set(titles)) == len(titles) == 99
     assert len(set(descriptions)) == len(descriptions)
 
 

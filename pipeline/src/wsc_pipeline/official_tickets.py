@@ -13,9 +13,9 @@ Rules for an entry:
 - The URL is on the team's or league's own site, or is the address the
   league's own site links as that team's ticket page. Each entry says
   where the link was found ("evidence").
-- It was fetched on CHECKED_ON (SEC_CHECKED_ON for the SEC, COMETS_CHECKED_ON
-  for the Houston Comets, PWHL_RENAMED_CHECKED_ON for the four PWHL
-  expansion teams) and returned HTTP 200 with a ticket page's title.
+- It was fetched on CHECKED_ON (SEC_CHECKED_ON for the SEC, BIG_12_CHECKED_ON
+  for the Big 12, COMETS_CHECKED_ON for the Houston Comets,
+  PWHL_RENAMED_CHECKED_ON for the four PWHL expansion teams) and returned HTTP 200 with a ticket page's title.
   A candidate that 404'd, redirected somewhere else (a football ticket
   page), or served a placeholder title ("@title") is left out.
 - A team with no entry gets no link. Rutgers has none: its "TicketCentral"
@@ -74,6 +74,18 @@ _SCHOOL_WBB = (
 COMETS_CHECKED_ON = "2026-11-05"
 # The SEC schools' pages were found and fetched later than the rest.
 SEC_CHECKED_ON = "2026-11-02"
+# The Big 12 schools' pages were found and fetched when the conference was
+# added (DECISIONS 0051).
+BIG_12_CHECKED_ON = "2026-12-19"
+_BIG_12_SCHOOL_WBB = (
+    "Linked from the school's official athletics site (women's basketball page or ticket menu); fetched "
+    + BIG_12_CHECKED_ON
+    + " with HTTP 200, no redirect and a ticket page title."
+)
+_BIG_12_SCHOOL_ALL = (
+    "The school's all-sports ticket page on its official athletics site, which lists women's basketball "
+    "(no women's-basketball-only page found); fetched " + BIG_12_CHECKED_ON + " with HTTP 200 and no redirect."
+)
 # The four PWHL expansion teams' pages moved when the league named the teams
 # (DECISIONS 0041): each old address now redirects to the new one.
 PWHL_RENAMED_CHECKED_ON = "2026-11-14"
@@ -297,10 +309,61 @@ OFFICIAL_TEAM_TICKETS: dict[tuple[str, str], OfficialTicketPage] = {
     ("ncaaw-sec", "vanderbilt-commodores-womens-basketball"): OfficialTicketPage(
         "https://vucommodores.com/wbb-ticketing", _SEC_SCHOOL_WBB
     ),
+    # Big 12 women's basketball (DECISIONS 0051), the same rule. No entry for
+    # Arizona, Baylor or West Virginia: each site's ticket links go only to
+    # its Paciolan store or a resale marketplace, and its /tickets address
+    # redirects off the school's site.
+    ("ncaaw-big-12", "arizona-state-sun-devils-womens-basketball"): OfficialTicketPage(
+        "https://sundevils.com/tickets/womens-basketball", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "byu-cougars-womens-basketball"): OfficialTicketPage(
+        "https://tickets.byu.edu/womens-basketball",
+        "BYU's own ticket office site, linked from byucougars.com's women's basketball page and ticket menu "
+        '("BYU Women\'s Basketball"); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200 and no redirect.",
+    ),
+    ("ncaaw-big-12", "cincinnati-bearcats-womens-basketball"): OfficialTicketPage(
+        "https://gobearcats.com/tickets/womens-basketball", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "colorado-buffaloes-womens-basketball"): OfficialTicketPage(
+        "https://cubuffs.com/sports/2016/6/26/womens-basketball-tickets", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "houston-cougars-womens-basketball"): OfficialTicketPage(
+        "https://uhcougars.com/sports/2018/6/12/tickets-hou-tickets-w-baskbl-html", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "iowa-state-cyclones-womens-basketball"): OfficialTicketPage(
+        "https://cyclones.com/feature/wbb-tickets", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "kansas-jayhawks-womens-basketball"): OfficialTicketPage(
+        "https://kuathletics.com/tickets", _BIG_12_SCHOOL_ALL
+    ),
+    ("ncaaw-big-12", "kansas-state-wildcats-womens-basketball"): OfficialTicketPage(
+        "https://www.kstatesports.com/sports/2015/6/12/wbbtickets", _BIG_12_SCHOOL_WBB
+    ),
+    ("ncaaw-big-12", "oklahoma-state-cowgirls-womens-basketball"): OfficialTicketPage(
+        "https://okstate.com/tickets", _BIG_12_SCHOOL_ALL
+    ),
+    ("ncaaw-big-12", "tcu-horned-frogs-womens-basketball"): OfficialTicketPage(
+        "https://gofrogs.com/sports/2018/7/8/womens-basketball-tickets",
+        "Where gofrogs.com/wbbtickets leads on the school's own site (\"Women's Basketball Tickets - TCU "
+        'Athletics"); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200.",
+    ),
+    ("ncaaw-big-12", "texas-tech-lady-raiders-womens-basketball"): OfficialTicketPage(
+        "https://texastech.com/sports/2016/6/8/tickets-basketball-tkts-html",
+        "The basketball ticket guide linked from texastech.com's women's basketball page (\"Basketball Tickets - "
+        'Texas Tech Red Raiders", both teams); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200 and no redirect.",
+    ),
+    ("ncaaw-big-12", "ucf-knights-womens-basketball"): OfficialTicketPage(
+        "https://ucfknights.com/athletics-ticketing-central", _BIG_12_SCHOOL_ALL
+    ),
+    ("ncaaw-big-12", "utah-utes-womens-basketball"): OfficialTicketPage(
+        "https://utahtickets.com/wbb/",
+        "The women's basketball page of utahtickets.com, where utahutes.com/tickets redirects (\"Women's "
+        'Basketball - Utah Tickets"); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200 and no redirect.",
+    ),
 }
 
-# league slug -> the league's own ticket page. No entry for the Big Ten or
-# the SEC: tickets are sold by each school.
+# league slug -> the league's own ticket page. No entry for the Big Ten, the
+# SEC or the Big 12: tickets are sold by each school.
 OFFICIAL_LEAGUE_TICKETS: dict[str, OfficialTicketPage] = {
     "wnba": OfficialTicketPage(
         "https://www.wnba.com/tickets", "Linked from wnba.com/teams; fetched " + CHECKED_ON + "."
