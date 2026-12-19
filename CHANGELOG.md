@@ -23,6 +23,10 @@ archived and private.
   State, TCU, Texas Tech, Utah and West Virginia (DECISIONS 0013, amended
   2026-12-19). Arizona State and Cincinnati keep the Ticketmaster event
   link.
+- Arizona State's home games are listed: Ticketmaster names them "Sun Devil
+  Women's Basketball v <team>", which is now searched too. A measurement run
+  found 9 upcoming home games, all in Tempe, where there were 0 (DECISIONS
+  0051, amended).
 - A draft Accessibility Conformance Report, `docs/a11y/ACR.md`, based on the
   VPAT 2.5 Rev WCAG edition: every WCAG 2.2 A and AA criterion, with the
   evidence for each and the human screen-reader walkthrough still to do.

@@ -2278,3 +2278,25 @@ one line above: Arizona State's single-game tickets are on a
 ticketmaster.com page, not its Account Manager store, under the name "Sun
 Devil Women's Basketball v <opponent>". Whether its keywords should search
 that name is left for a measurement run (0022); it has no seller row.
+
+*Amended 2026-12-19 (owner decision):* Arizona State is also searched as
+"Sun Devil Women's Basketball". The owner's bar was that the name must add
+attributed Arizona State home games and match no other school, no men's
+game and no non-game listing. Run 50521057145 (the 0022 workflow, counts
+only, 38 requests) measured the tracked Big 12 and the same roster with the
+name added, side by side:
+
+- Arizona State: 9 upcoming attributed events and 0 home games without the
+  name; 17 and 9 with it, and all 9 home games are at a venue in Tempe.
+- Of its upcoming attributed events, 0 have a name without "women" (a
+  men's game would) and 0 name a non-game word such as parking or a pass.
+- Every other team's counts are the same in both rosters, and the league's
+  unique upcoming events go from 124 to 125: most of the newly found games
+  were already listed on the visiting team's page.
+
+The probe roster is not kept. The workflow keeps the three counts it added
+for every team (no "women", a non-game word, and home games in a given home
+city, Tempe for Arizona State), each a number only. Nightly cost: one more
+Discovery request. Arizona State still has no seller row (0013): its home
+games now link the Ticketmaster event, which is where its school sends
+single-game buyers.

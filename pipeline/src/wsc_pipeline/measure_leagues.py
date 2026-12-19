@@ -68,7 +68,6 @@ _EXTRA_COLLISIONS: dict[str, tuple[str, ...]] = {
 
 
 ASU_SLUG = "arizona-state-sun-devils-womens-basketball"
-ASU_PROBE_NAME = "Sun Devil Women's Basketball"
 
 
 def _slug(name: str) -> str:
@@ -222,23 +221,9 @@ CANDIDATES: tuple[Candidate, ...] = (
         league_by_slug("ncaaw-big-12"),
         source="The Big 12 as tracked in config.LEAGUES (16 schools, 2026-27).",
         league_keyword="Big 12 Women's Basketball Championship",
-    ),
-    # Arizona State with one more name (2026-12-19, DECISIONS 0051 amended):
-    # sundevils.com's single-game button goes to a ticketmaster.com page
-    # that lists its home games as "Sun Devil Women's Basketball v <team>",
-    # which the keyword does not return. The rest of the Big 12 is searched
-    # too, so attribution runs as the nightly build would. Named only.
-    Candidate(
-        _league(
-            "ncaaw-big-12-asu-probe",
-            "NCAA Women's Basketball (Big 12), Arizona State probe",
-            tuple(
-                replace(t, search_names=(*t.search_names, ASU_PROBE_NAME)) if t.slug == ASU_SLUG else t
-                for t in league_by_slug("ncaaw-big-12").teams
-            ),
-        ),
-        source="The Big 12 as tracked, with Arizona State also searched as " + repr(ASU_PROBE_NAME) + ".",
-        in_all=False,
+        # Arizona State's home games are searched as "Sun Devil Women's
+        # Basketball" since run 50521057145 (DECISIONS 0051, amended); a
+        # re-run checks they are still in Tempe.
         home_cities={ASU_SLUG: "Tempe"},
     ),
     Candidate(

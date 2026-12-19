@@ -11,6 +11,7 @@ claimed to be a live listing.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,7 @@ from icalendar import Calendar
 from wsc_pipeline import build as build_module
 from wsc_pipeline import config, feeds, official_tickets, sellers, site_data
 from wsc_pipeline.config import league_by_slug
-from wsc_pipeline.normalize import normalize_event, team_is_participant_as_any
+from wsc_pipeline.normalize import event_names_team, normalize_event, team_is_participant_as_any
 
 from .conftest import make_raw_event
 from .test_build import _FakeDiscoveryClient
@@ -74,7 +75,9 @@ def test_texas_tech_and_iowa_state_are_searched_under_the_names_that_list_their_
     assert texas_tech.mascots == ("Red Raiders", "Lady Raiders")
     iowa_state = _team("iowa-state-cyclones-womens-basketball")
     assert iowa_state.search_names == ("Iowa State Women's Basketball",)
-    probed = {texas_tech.slug, iowa_state.slug}
+    arizona_state = _team(ARIZONA_STATE_SLUG)
+    assert arizona_state.search_names == ("Sun Devil Women's Basketball",)
+    probed = {texas_tech.slug, iowa_state.slug, arizona_state.slug}
     assert all(t.search_names == () for t in BIG_12.teams if t.slug not in probed)
 
 
@@ -187,6 +190,37 @@ def test_a_real_kansas_game_against_arkansas_still_counts():
 )
 def test_a_school_is_not_its_state_school_or_the_reverse(slug: str, other: str):
     assert not _accepts(_team(slug), other)
+
+
+@pytest.mark.parametrize(
+    ("name", "home"),
+    [
+        ("Sun Devil Women's Basketball v Utah", True),
+        ("Sun Devil Women's Basketball v Iowa State", True),
+    ],
+)
+def test_arizona_states_home_games_are_found_under_its_second_name(name: str, home: bool):
+    """DECISIONS 0051, amended: Ticketmaster lists Arizona State's own home
+    games as "Sun Devil Women's Basketball v <team>" (run 50521057145)."""
+    asu = _team(ARIZONA_STATE_SLUG)
+    raw = make_raw_event(event_id="ASU-H", name=name)
+    assert event_names_team(asu, raw)
+    game = normalize_event(raw, league_slug=BIG_12.slug, tracked_team_slug=asu.slug, tracked_team_name=asu.name)
+    assert game is not None and site_data.tracked_team_is_home(asu, game) is home
+    # Negative control: without the second name the same event is not
+    # Arizona State's, so the name is what finds it.
+    assert not event_names_team(replace(asu, search_names=()), raw)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Sun Devil Men's Basketball v Utah",
+        "Arizona Wildcats Womens Basketball vs Utah Utes Womens Basketball",
+    ],
+)
+def test_the_second_name_takes_no_mens_game_or_other_school(name: str):
+    assert not event_names_team(_team(ARIZONA_STATE_SLUG), make_raw_event(event_id="ASU-X", name=name))
 
 
 # --- the home flag ------------------------------------------------------------------------------------------------

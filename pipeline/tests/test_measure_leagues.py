@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -232,7 +233,6 @@ def test_selecting_all_and_a_subset() -> None:
     assert {c.league.slug for c in CANDIDATES} - {c.league.slug for c in in_all} == {
         "ncaaw-softball-sec",
         "ncaaw-softball-big-ten",
-        "ncaaw-big-12-asu-probe",
     }
     assert [c.league.slug for c in measure_leagues._select("ncaaw-softball-sec")] == ["ncaaw-softball-sec"]
     assert [c.league.slug for c in measure_leagues._select("lovb, mlv")] == ["lovb", "mlv"]
@@ -260,7 +260,6 @@ def test_candidate_registry_is_sound() -> None:
         "ncaaw-ncaa-tournament",
         "ncaaw-softball-sec",
         "ncaaw-softball-big-ten",
-        "ncaaw-big-12-asu-probe",
     }
     sizes = {c.league.slug: len(c.league.teams) + len(c.unmeasured_teams) for c in CANDIDATES}
     assert sizes == {
@@ -275,7 +274,6 @@ def test_candidate_registry_is_sound() -> None:
         "ncaaw-ncaa-tournament": 34,
         "ncaaw-softball-sec": 15,
         "ncaaw-softball-big-ten": 17,
-        "ncaaw-big-12-asu-probe": 16,
     }
     for c in CANDIDATES:
         team_slugs = [t.slug for t in c.league.teams]
@@ -407,8 +405,6 @@ def test_tournament_keywords_are_registered() -> None:
         "ncaaw-big-12": "Big 12 Women's Basketball Championship",
         "ncaaw-big-east": "Big East Women's Basketball Tournament",
         "ncaaw-ncaa-tournament": NCAA,
-        # The probe re-searches teams only; the tracked Big 12 row has the keyword.
-        "ncaaw-big-12-asu-probe": None,
     }
     ncaa = by_slug["ncaaw-ncaa-tournament"]
     assert ncaa.search_teams is False
@@ -429,24 +425,24 @@ ASU_PROBE_EVENTS = [
 ]
 
 
-def test_the_arizona_state_probe_adds_one_name_and_counts_false_matches() -> None:
-    probe = next(c for c in CANDIDATES if c.league.slug == "ncaaw-big-12-asu-probe")
-    tracked = config.league_by_slug("ncaaw-big-12")
-    asu = next(t for t in probe.league.teams if t.slug == measure_leagues.ASU_SLUG)
-    tracked_asu = next(t for t in tracked.teams if t.slug == measure_leagues.ASU_SLUG)
-    assert asu.search_names == (*tracked_asu.search_names, "Sun Devil Women's Basketball")
-    # Every other team is the tracked one, unchanged.
-    assert [t for t in probe.league.teams if t.slug != asu.slug] == [t for t in tracked.teams if t.slug != asu.slug]
-    assert probe.home_cities == {asu.slug: "Tempe"}
+def test_arizona_states_second_name_finds_its_home_games_and_counts_false_matches() -> None:
+    """DECISIONS 0051, amended: run 50521057145 found 9 Arizona State home
+    games, all in Tempe, under "Sun Devil Women's Basketball", and 0 without."""
+    big_12 = next(c for c in CANDIDATES if c.league.slug == "ncaaw-big-12")
+    asu = next(t for t in big_12.league.teams if t.slug == measure_leagues.ASU_SLUG)
+    assert asu.search_names == ("Sun Devil Women's Basketball",)
+    assert big_12.home_cities == {asu.slug: "Tempe"}
 
     RESPONSES["Sun Devil Women's Basketball"] = ASU_PROBE_EVENTS
     try:
-        with_probe = measure_candidate(_client()[0], _candidate("p", (asu,), home_cities=probe.home_cities), TODAY)
-        # Negative control: the tracked team, same responses, finds none of them.
-        without = measure_candidate(_client()[0], _candidate("t", (tracked_asu,)), TODAY)
+        found = measure_candidate(_client()[0], _candidate("p", (asu,), home_cities=big_12.home_cities), TODAY)
+        # Negative control: the same team without the second name, same
+        # responses, finds none of them.
+        bare = replace(asu, search_names=())
+        without = measure_candidate(_client()[0], _candidate("t", (bare,)), TODAY)
     finally:
         del RESPONSES["Sun Devil Women's Basketball"]
-    got = with_probe.teams[0]
+    got = found.teams[0]
     assert (got.attributed_upcoming, got.home_games, got.home_games_in_home_city) == (3, 2, 2)
     assert (got.upcoming_without_women, got.upcoming_non_game_word) == (0, 1)
     assert (without.teams[0].attributed, without.teams[0].home_games) == (0, 0)

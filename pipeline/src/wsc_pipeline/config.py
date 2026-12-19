@@ -584,7 +584,15 @@ LEAGUES: tuple[League, ...] = (
         country_codes=("US",),
         teams=(
             _college_team("arizona-wildcats-womens-basketball", "Arizona", "Wildcats"),
-            _college_team("arizona-state-sun-devils-womens-basketball", "Arizona State", "Sun Devils"),
+            # Arizona State's own home games are listed as "Sun Devil Women's
+            # Basketball v <team>" (2026-12-19 run 50521057145: 9 upcoming
+            # home games, all in Tempe, with this name searched; 0 without).
+            _college_team(
+                "arizona-state-sun-devils-womens-basketball",
+                "Arizona State",
+                "Sun Devils",
+                search_names=("Sun Devil Women's Basketball",),
+            ),
             _college_team("baylor-bears-womens-basketball", "Baylor", "Bears"),
             _college_team("byu-cougars-womens-basketball", "BYU", "Cougars"),
             _college_team("cincinnati-bearcats-womens-basketball", "Cincinnati", "Bearcats"),
