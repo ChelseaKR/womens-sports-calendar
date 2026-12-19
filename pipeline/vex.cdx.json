@@ -2,15 +2,57 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
   "serialNumber": "urn:uuid:6c31fc9c-8537-45ab-9ab1-f00b20c1aede",
-  "version": 2,
+  "version": 3,
   "metadata": {
-    "timestamp": "2026-10-31T00:00:00Z",
+    "timestamp": "2026-12-19T00:00:00Z",
     "component": {
       "type": "application",
       "name": "womens-sports-calendar",
       "bom-ref": "womens-sports-calendar"
     }
   },
-  "components": [],
-  "vulnerabilities": []
+  "components": [
+    {
+      "type": "library",
+      "name": "glob",
+      "version": "7.2.3",
+      "purl": "pkg:npm/glob@7.2.3",
+      "bom-ref": "pkg:npm/glob@7.2.3",
+      "scope": "excluded"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "source": {
+        "name": "GitHub Advisories",
+        "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
+      },
+      "ratings": [
+        {
+          "severity": "medium",
+          "method": "other",
+          "source": {
+            "name": "GitHub Advisories"
+          }
+        }
+      ],
+      "description": "glob: absolute ignore pattern silently bypassed when root/cwd path contains braces",
+      "affects": [
+        {
+          "ref": "pkg:npm/glob@7.2.3"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "detail": "The advisory's bug is in glob 9+ src/ignore.ts, which pastes the resolved root/cwd path into an absolute ignore pattern string and re-parses it with minimatch. glob 7.2.3 has no such code: its ignoreMap (common.js) builds a Minimatch from each ignore pattern as given. In this repository glob 7.2.3 is a development-only dependency (pa11y-ci 5.0.0 -> globby 7.1.1), and pa11y-ci calls globby.sync(urls, {nonull: true}) with plain http:// URLs from the Makefile: no ignore option and no negated pattern, so no ignore pattern is ever built. The only fixed release, glob 14.0.6, dropped the nonull option, which makes globby return no URLs and the accessibility sweep test nothing, so it is not adopted. Recheck when pa11y-ci moves off globby 7.",
+        "firstIssued": "2026-12-19T00:00:00Z",
+        "lastUpdated": "2026-12-19T00:00:00Z"
+      }
+    }
+  ]
 }

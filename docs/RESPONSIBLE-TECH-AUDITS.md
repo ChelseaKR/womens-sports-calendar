@@ -97,8 +97,9 @@ See `docs/a11y/STATEMENT.md`, the draft ACR in `docs/a11y/ACR.md`
 4. **Secret-management policy:** `SECURITY.md`, Credentials. Two Actions
    secrets are read only by the `pages.yml` build job, redacted from errors,
    and rotated on suspicion and reviewed annually.
-5. **VEX:** `pipeline/vex.cdx.json` (no active statements; the extract-zip
-   ones went with the package when puppeteer 25 dropped it).
+5. **VEX:** `pipeline/vex.cdx.json` (one active statement: glob 7.2.3,
+   GHSA-c6wh-w8c3-cv3g, not_affected, waived until 2027-03-18; the
+   extract-zip ones went with the package when puppeteer 25 dropped it).
 
 ### Threat model (STRIDE, draft)
 
