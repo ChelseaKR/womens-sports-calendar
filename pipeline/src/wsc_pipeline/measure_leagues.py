@@ -67,6 +67,10 @@ _EXTRA_COLLISIONS: dict[str, tuple[str, ...]] = {
 }
 
 
+ASU_SLUG = "arizona-state-sun-devils-womens-basketball"
+ASU_PROBE_NAME = "Sun Devil Women's Basketball"
+
+
 def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -150,6 +154,10 @@ class Candidate:
     # False: run only when named, never by "all" (a sport out of season,
     # whose requests would measure nothing yet).
     in_all: bool = True
+    # {team slug: the city its home arena is in}. For these teams a run also
+    # counts the home games whose venue is in that city, a check on the home
+    # flag that writes a number, never the venue.
+    home_cities: dict[str, str] = field(default_factory=dict)
 
 
 def _league(slug: str, name: str, teams: tuple[Team, ...]) -> League:
@@ -214,6 +222,24 @@ CANDIDATES: tuple[Candidate, ...] = (
         league_by_slug("ncaaw-big-12"),
         source="The Big 12 as tracked in config.LEAGUES (16 schools, 2026-27).",
         league_keyword="Big 12 Women's Basketball Championship",
+    ),
+    # Arizona State with one more name (2026-12-19, DECISIONS 0051 amended):
+    # sundevils.com's single-game button goes to a ticketmaster.com page
+    # that lists its home games as "Sun Devil Women's Basketball v <team>",
+    # which the keyword does not return. The rest of the Big 12 is searched
+    # too, so attribution runs as the nightly build would. Named only.
+    Candidate(
+        _league(
+            "ncaaw-big-12-asu-probe",
+            "NCAA Women's Basketball (Big 12), Arizona State probe",
+            tuple(
+                replace(t, search_names=(*t.search_names, ASU_PROBE_NAME)) if t.slug == ASU_SLUG else t
+                for t in league_by_slug("ncaaw-big-12").teams
+            ),
+        ),
+        source="The Big 12 as tracked, with Arizona State also searched as " + repr(ASU_PROBE_NAME) + ".",
+        in_all=False,
+        home_cities={ASU_SLUG: "Tempe"},
     ),
     Candidate(
         _league(
@@ -341,6 +367,12 @@ class TeamCount:
     attributed_upcoming: int | None = None
     home_games: int | None = None
     truncated: bool | None = None
+    # Checks for false matches (DECISIONS 0051, amended): upcoming attributed
+    # events whose name has no "women", or names a non-game word (parking, a
+    # pass); and, for a team with a home city, home games in that city.
+    upcoming_without_women: int | None = None
+    upcoming_non_game_word: int | None = None
+    home_games_in_home_city: int | None = None
     status: str = "measured"
 
 
@@ -367,6 +399,11 @@ class CandidateCount:
 
 
 _TOURNAMENT_WORD = re.compile(r"\b(tournament|championships?)\b", re.IGNORECASE)
+_WOMEN_WORD = re.compile(r"\bwomen", re.IGNORECASE)
+_NON_GAME_WORD = re.compile(
+    r"\b(parking|tailgate|suites?|pass(es)?|packages?|season tickets?|memberships?|camps?|clinics?|vouchers?)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_upcoming(game: Game, today: date) -> bool:
@@ -417,11 +454,17 @@ def _count_team(
     today: date,
     upcoming_ids: set[str],
     all_ids: set[str],
+    home_city: str | None = None,
 ) -> None:
     upcoming = [g for g in games if _is_upcoming(g, today)]
+    home = [g for g in upcoming if tracked_team_is_home(team, g) is True]
     count.attributed = len(games)
     count.attributed_upcoming = len(upcoming)
-    count.home_games = sum(1 for g in upcoming if tracked_team_is_home(team, g) is True)
+    count.home_games = len(home)
+    count.upcoming_without_women = sum(1 for g in upcoming if not _WOMEN_WORD.search(g.raw_event_name))
+    count.upcoming_non_game_word = sum(1 for g in upcoming if _NON_GAME_WORD.search(g.raw_event_name))
+    if home_city is not None:
+        count.home_games_in_home_city = sum(1 for g in home if (g.venue_city or "").casefold() == home_city.casefold())
     count.truncated = truncated
     all_ids.update(g.event_id for g in games)
     upcoming_ids.update(g.event_id for g in upcoming)
@@ -465,7 +508,9 @@ def measure_candidate(client: DiscoveryClient, cand: Candidate, today: date) -> 
     for team, (count, raw, truncated) in zip(searched, fetched, strict=True):
         if raw is not None:
             team_games = [g for g in league_games if g.tracked_team_slug == team.slug]
-            _count_team(count, team, team_games, truncated, today, upcoming_ids, all_ids)
+            _count_team(
+                count, team, team_games, truncated, today, upcoming_ids, all_ids, cand.home_cities.get(team.slug)
+            )
         teams.append(count)
     result = CandidateCount(
         slug=cand.league.slug,
@@ -524,16 +569,19 @@ def _candidate_markdown(c: dict[str, Any]) -> list[str]:
         return [*lines, ""]
     lines += [
         "",
-        "| Team | Returned | Attributed | Upcoming | Home | Truncated | Status |",
-        "|---|---|---|---|---|---|---|",
+        '| Team | Returned | Attributed | Upcoming | Home | Home in home city | No "women" | Non-game word'
+        " | Truncated | Status |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for t in c["teams"]:
         lines.append(
             f"| {t['team']} | {_cell(t['events_returned'])} | {_cell(t['attributed'])} |"
-            f" {_cell(t['attributed_upcoming'])} | {_cell(t['home_games'])} | {_cell(t['truncated'])} | {t['status']} |"
+            f" {_cell(t['attributed_upcoming'])} | {_cell(t['home_games'])} | {_cell(t['home_games_in_home_city'])} |"
+            f" {_cell(t['upcoming_without_women'])} | {_cell(t['upcoming_non_game_word'])} |"
+            f" {_cell(t['truncated'])} | {t['status']} |"
         )
     for team, reason in c["unmeasured_teams"].items():
-        lines.append(f"| {team} | – | – | – | – | – | not measured: {reason} |")
+        lines.append(f"| {team} | – | – | – | – | – | – | – | – | not measured: {reason} |")
     lines.append("")
     return lines
 

@@ -168,7 +168,7 @@ def test_unmeasured_teams_render_as_a_dash_not_zero() -> None:
     assert c["teams_total"] == 2
     assert c["complete"] is False
     md = render_markdown(report)
-    assert "| Minnesota | – | – | – | – | – | not measured: no name yet |" in md
+    assert "| Minnesota | – | – | – | – | – | – | – | – | not measured: no name yet |" in md
     assert "Teams measured: 1 of 2 (incomplete" in md
 
 
@@ -232,6 +232,7 @@ def test_selecting_all_and_a_subset() -> None:
     assert {c.league.slug for c in CANDIDATES} - {c.league.slug for c in in_all} == {
         "ncaaw-softball-sec",
         "ncaaw-softball-big-ten",
+        "ncaaw-big-12-asu-probe",
     }
     assert [c.league.slug for c in measure_leagues._select("ncaaw-softball-sec")] == ["ncaaw-softball-sec"]
     assert [c.league.slug for c in measure_leagues._select("lovb, mlv")] == ["lovb", "mlv"]
@@ -259,6 +260,7 @@ def test_candidate_registry_is_sound() -> None:
         "ncaaw-ncaa-tournament",
         "ncaaw-softball-sec",
         "ncaaw-softball-big-ten",
+        "ncaaw-big-12-asu-probe",
     }
     sizes = {c.league.slug: len(c.league.teams) + len(c.unmeasured_teams) for c in CANDIDATES}
     assert sizes == {
@@ -273,6 +275,7 @@ def test_candidate_registry_is_sound() -> None:
         "ncaaw-ncaa-tournament": 34,
         "ncaaw-softball-sec": 15,
         "ncaaw-softball-big-ten": 17,
+        "ncaaw-big-12-asu-probe": 16,
     }
     for c in CANDIDATES:
         team_slugs = [t.slug for t in c.league.teams]
@@ -404,6 +407,8 @@ def test_tournament_keywords_are_registered() -> None:
         "ncaaw-big-12": "Big 12 Women's Basketball Championship",
         "ncaaw-big-east": "Big East Women's Basketball Tournament",
         "ncaaw-ncaa-tournament": NCAA,
+        # The probe re-searches teams only; the tracked Big 12 row has the keyword.
+        "ncaaw-big-12-asu-probe": None,
     }
     ncaa = by_slug["ncaaw-ncaa-tournament"]
     assert ncaa.search_teams is False
@@ -411,3 +416,46 @@ def test_tournament_keywords_are_registered() -> None:
     assert all(c.search_teams for c in CANDIDATES if c is not ncaa)
     # Tracked conferences still ship unchanged: the keyword lives on the candidate.
     assert by_slug["ncaaw-big-ten"].league is config.league_by_slug("ncaaw-big-ten")
+
+
+ASU_PROBE_EVENTS = [
+    _event("ASU-H1", "Sun Devil Women's Basketball v Utah", venue_city="Tempe"),
+    _event("ASU-H2", "Sun Devil Women's Basketball v Iowa State", venue_city="Tempe"),
+    # The false matches the bar counts (DECISIONS 0051, amended): a men's
+    # game is dropped by the site; a parking listing is attributed and must
+    # show up in the non-game count.
+    _event("ASU-MEN", "Sun Devil Men's Basketball v Utah", venue_city="Tempe"),
+    _event("ASU-PARK", "Sun Devil Women's Basketball Parking", venue_city="Tempe"),
+]
+
+
+def test_the_arizona_state_probe_adds_one_name_and_counts_false_matches() -> None:
+    probe = next(c for c in CANDIDATES if c.league.slug == "ncaaw-big-12-asu-probe")
+    tracked = config.league_by_slug("ncaaw-big-12")
+    asu = next(t for t in probe.league.teams if t.slug == measure_leagues.ASU_SLUG)
+    tracked_asu = next(t for t in tracked.teams if t.slug == measure_leagues.ASU_SLUG)
+    assert asu.search_names == (*tracked_asu.search_names, "Sun Devil Women's Basketball")
+    # Every other team is the tracked one, unchanged.
+    assert [t for t in probe.league.teams if t.slug != asu.slug] == [t for t in tracked.teams if t.slug != asu.slug]
+    assert probe.home_cities == {asu.slug: "Tempe"}
+
+    RESPONSES["Sun Devil Women's Basketball"] = ASU_PROBE_EVENTS
+    try:
+        with_probe = measure_candidate(_client()[0], _candidate("p", (asu,), home_cities=probe.home_cities), TODAY)
+        # Negative control: the tracked team, same responses, finds none of them.
+        without = measure_candidate(_client()[0], _candidate("t", (tracked_asu,)), TODAY)
+    finally:
+        del RESPONSES["Sun Devil Women's Basketball"]
+    got = with_probe.teams[0]
+    assert (got.attributed_upcoming, got.home_games, got.home_games_in_home_city) == (3, 2, 2)
+    assert (got.upcoming_without_women, got.upcoming_non_game_word) == (0, 1)
+    assert (without.teams[0].attributed, without.teams[0].home_games) == (0, 0)
+    assert without.teams[0].home_games_in_home_city is None  # no city given: not measured, not 0
+
+
+def test_the_false_match_counters_catch_a_name_without_women() -> None:
+    team = config.Team(slug="t", name="Rose BC")
+    result = measure_candidate(_client()[0], _candidate("u", (team,)), TODAY)
+    assert result.teams[0].upcoming_without_women == 1
+    md = render_markdown(measure(_client()[0], (_candidate("u", (team,)),), TODAY, generated_at=NOW))
+    assert "| Home in home city |" in md and "| Rose BC | 1 | 1 | 1 |" in md
