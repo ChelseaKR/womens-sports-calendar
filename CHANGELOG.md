@@ -12,6 +12,12 @@ archived and private.
 
 ### Added
 
+- Big 12 women's basketball is the seventh league: a league page, 16 team
+  pages, `.ics` feeds, the Atom home-game feed and sitemap entries. A
+  Discovery API run on the branch found 124 upcoming games for all 16 teams,
+  12 of them with home games. 13 teams link their school's ticket page;
+  Arizona, Baylor and West Virginia have none on their school's own site.
+  Kansas ignores Arkansas games (DECISIONS 0051).
 - A draft Accessibility Conformance Report, `docs/a11y/ACR.md`, based on the
   VPAT 2.5 Rev WCAG edition: every WCAG 2.2 A and AA criterion, with the
   evidence for each and the human screen-reader walkthrough still to do.

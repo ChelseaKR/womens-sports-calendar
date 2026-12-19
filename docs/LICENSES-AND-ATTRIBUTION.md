@@ -292,6 +292,13 @@ addendum checks:
   0022) ranked it first of the candidates measured, and a run on the
   branch that added it found 243 upcoming attributed events for 15 of
   its 16 teams (`docs/DECISIONS.md` 0023).
+- **Addendum 2026-12-19, the Big 12 added:** the same pattern and the same
+  licensing position (no NCAA, conference or school site is read for
+  games), for the Big 12's 16 teams, once the SEC pages were indexed and
+  shown (0023's condition). A run on the branch that added it found 124
+  upcoming attributed events for all 16 teams (`docs/DECISIONS.md` 0051).
+  The schools' sites were read only to find each official ticket page, and
+  only where robots.txt allows.
 
 ### Unrivaled (3x3 basketball league)
 

@@ -2162,3 +2162,91 @@ page without its refresh, as `_a11y-fixtures/redirect-<name>.html`, and
 
 Revisit if /about/ stops saying how to reach the site, or if a real contact
 or support page is wanted.
+
+## 0051 — Seventh tracked league: Big 12 women's basketball (2026-12-19)
+
+Number 0050 is held by a change still in review (#115).
+
+**Why now.** 0023 held the Big 12 until the SEC pages had been live three
+weeks and Search Console showed them indexed and shown. Checked 2026-12-19
+(read-only, the site's Search Console property):
+
+- URL Inspection: all 17 SEC pages (the league page and 16 team pages) are
+  "Submitted and indexed", verdict PASS. None is a soft 404 or "crawled,
+  not indexed".
+- Search analytics, 2026-11-20 to 2026-12-17, all countries: the SEC pages
+  had 995 impressions on 14 pages at an average position of 22.6, against
+  549 impressions at 26.1 for the Big Ten's. US rows only: 359 impressions
+  at 38.8 for the SEC, 166 at 48.3 for the Big Ten. 0023's comparison point,
+  the Big Ten's 10.1 in October, no longer holds for either conference.
+
+The season runs to the March tournaments, so a conference added now has
+about three months of games to be found for.
+
+**What ships,** the SEC pattern (0023) with the Big 12's 16 members for
+2026-27 (big12sports.com's women's basketball standings, read 2026-12-19):
+
+- `config.LEAGUES` gains `ncaaw-big-12` ("Big 12 women's basketball", short
+  name "Big 12"), each team built by `_college_team` with the shared
+  direction exclusions.
+- **Kansas also excludes Arkansas** (`config.KANSAS_IS_NOT`): "Kansas
+  women's basketball" is a phrase inside "Arkansas women's basketball", an
+  SEC school's. measure_leagues.py already carried this exclusion for its
+  candidate; it now reads the same constant.
+- **Keywords, measured on the Discovery API** (the 0022 workflow, counts
+  only). The candidate roster with seven probe names (run 50507615891,
+  dispatched on main) counted 124 upcoming attributed events, all 16 teams
+  with at least one, 12 with home games. The plain keywords alone (run
+  50509418676, on this branch) found nothing for "Texas Tech Lady Raiders
+  Womens Basketball" and one Iowa State game fewer. So Texas Tech is "Texas
+  Tech Red Raiders Womens Basketball", also searched as "Texas Tech Women's
+  Basketball", with Lady Raiders as a second mascot, and Iowa State also
+  searches "Iowa State Women's Basketball". Re-measured with those (run
+  50509633648, 19 requests): 124 upcoming events, the same 12 teams with
+  home games (8 or 9 each). The probe names for the other five schools
+  (Arizona State, BYU, Cincinnati, Oklahoma State, TCU) added nothing and
+  are not kept.
+- **Teams with no listed home game today:** Arizona State, BYU, Oklahoma
+  State and TCU (9, 6, 2 and 8 away games). Their schools sell home games
+  through Ticketmaster Account Manager (Arizona State) or Paciolan (the
+  other three), whose games the Discovery API did not return. Their pages
+  list their away games. Seller-table rows (0013) for them, and for the
+  other Big 12 schools whose own sites link a Paciolan store, are left for a
+  follow-up with its own evidence check; until then a listed home game's
+  ticket link is the Ticketmaster event, as it was for the SEC before its
+  seller rows.
+- **Official ticket links (0019),** each fetched 2026-12-19 with a generic
+  user agent after checking robots.txt: 13 of 16 schools. Ten are a
+  women's basketball or basketball ticket page on the school's athletics
+  site, BYU's is its own ticket office site (tickets.byu.edu), and Utah's is
+  utahtickets.com, where utahutes.com/tickets redirects. Kansas, Oklahoma
+  State and UCF have no women's-basketball-only page, so theirs is the
+  school's all-sports ticket page, which lists women's basketball. Arizona,
+  Baylor and West Virginia have none: each site's /tickets address
+  redirects to its Paciolan store, and its women's basketball page links
+  only that store or a resale marketplace.
+- **Indexing (0020, 0021), unchanged:** an empty team page is indexed only
+  with an official ticket link, so Arizona's, Baylor's and West Virginia's
+  pages are `noindex` whenever they list no game; today each lists 16 or
+  17. The league page has no ticket link and is indexed while it lists a
+  game.
+- **Descriptions:** with seven leagues, the home page's and the week-ahead
+  page's descriptions no longer fit 155 characters with every full name. The
+  home page drops "Updated nightly." when even the short names do not fit;
+  the week-ahead page uses the short names ("Big 12", not "NCAA Women's
+  Basketball (Big 12)").
+
+**Nightly cost:** 18 more Discovery requests (16 keywords and 2 second
+names), inside the 5,000 a day.
+
+**Not verified until after merge:** the first nightly build is the first
+time these pages and feeds run on live data, and the home page grows by 16
+team links (the page-weight baseline may need the owner's sign-off, as for
+the SEC).
+
+**Before the next conference** (the ACC or the Big East, per 0022): the
+same check as 0023, three weeks after this deploys: the `/ncaaw-big-12/`
+pages indexed and shown in Search Console.
+
+Revisit: re-check the ticket links at the start of next season, and the
+four schools with no listed home game after the follow-up seller rows.
