@@ -60,8 +60,22 @@ def test_the_big_12_is_tracked_with_its_sixteen_schools():
     for team in BIG_12.teams:
         assert team.name.endswith(" Womens Basketball"), team.name
         assert team.title_name and team.title_name.endswith(" women's basketball"), team.name
-        assert team.display_name is None and team.search_names == ()
+        assert team.display_name is None
         assert team.slug == config._slugify(team.name), team.slug
+
+
+def test_texas_tech_and_iowa_state_are_searched_under_the_names_that_list_their_games():
+    """2026-12-19 measurement (DECISIONS 0051): "Texas Tech Lady Raiders Womens
+    Basketball" returned nothing; Iowa State lost one game without its
+    second name. Every other school is searched by its keyword alone."""
+    texas_tech = _team("texas-tech-red-raiders-womens-basketball")
+    assert texas_tech.name == "Texas Tech Red Raiders Womens Basketball"
+    assert texas_tech.search_names == ("Texas Tech Women's Basketball",)
+    assert texas_tech.mascots == ("Red Raiders", "Lady Raiders")
+    iowa_state = _team("iowa-state-cyclones-womens-basketball")
+    assert iowa_state.search_names == ("Iowa State Women's Basketball",)
+    probed = {texas_tech.slug, iowa_state.slug}
+    assert all(t.search_names == () for t in BIG_12.teams if t.slug not in probed)
 
 
 def test_no_school_is_in_two_conferences():

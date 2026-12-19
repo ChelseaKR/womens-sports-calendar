@@ -155,7 +155,7 @@ PUBLISHED_SLUGS: dict[str, tuple[str, ...]] = {
         "kansas-state-wildcats-womens-basketball",
         "oklahoma-state-cowgirls-womens-basketball",
         "tcu-horned-frogs-womens-basketball",
-        "texas-tech-lady-raiders-womens-basketball",
+        "texas-tech-red-raiders-womens-basketball",
         "ucf-knights-womens-basketball",
         "utah-utes-womens-basketball",
         "west-virginia-mountaineers-womens-basketball",

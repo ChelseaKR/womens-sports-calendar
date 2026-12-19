@@ -347,7 +347,7 @@ OFFICIAL_TEAM_TICKETS: dict[tuple[str, str], OfficialTicketPage] = {
         "Where gofrogs.com/wbbtickets leads on the school's own site (\"Women's Basketball Tickets - TCU "
         'Athletics"); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200.",
     ),
-    ("ncaaw-big-12", "texas-tech-lady-raiders-womens-basketball"): OfficialTicketPage(
+    ("ncaaw-big-12", "texas-tech-red-raiders-womens-basketball"): OfficialTicketPage(
         "https://texastech.com/sports/2016/6/8/tickets-basketball-tkts-html",
         "The basketball ticket guide linked from texastech.com's women's basketball page (\"Basketball Tickets - "
         'Texas Tech Red Raiders", both teams); fetched ' + BIG_12_CHECKED_ON + " with HTTP 200 and no redirect.",

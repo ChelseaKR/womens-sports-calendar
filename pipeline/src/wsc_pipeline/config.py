@@ -590,7 +590,15 @@ LEAGUES: tuple[League, ...] = (
             _college_team("cincinnati-bearcats-womens-basketball", "Cincinnati", "Bearcats"),
             _college_team("colorado-buffaloes-womens-basketball", "Colorado", "Buffaloes"),
             _college_team("houston-cougars-womens-basketball", "Houston", "Cougars"),
-            _college_team("iowa-state-cyclones-womens-basketball", "Iowa State", "Cyclones"),
+            # One Iowa State game is listed only as "Iowa State Women's
+            # Basketball" (2026-12-19 runs 50507615891 and 50509418676: 19
+            # upcoming with this name searched, 18 without).
+            _college_team(
+                "iowa-state-cyclones-womens-basketball",
+                "Iowa State",
+                "Cyclones",
+                search_names=("Iowa State Women's Basketball",),
+            ),
             # "Kansas women's basketball" is inside "Arkansas women's
             # basketball" (an SEC school), so Arkansas's names are not Kansas.
             replace(
@@ -603,7 +611,17 @@ LEAGUES: tuple[League, ...] = (
             _college_team("kansas-state-wildcats-womens-basketball", "Kansas State", "Wildcats"),
             _college_team("oklahoma-state-cowgirls-womens-basketball", "Oklahoma State", "Cowgirls"),
             _college_team("tcu-horned-frogs-womens-basketball", "TCU", "Horned Frogs"),
-            _college_team("texas-tech-lady-raiders-womens-basketball", "Texas Tech", "Lady Raiders"),
+            # "Texas Tech Lady Raiders Womens Basketball" returned no event on
+            # 2026-12-19 (run 50509418676); with the Red Raiders name, "Texas
+            # Tech Women's Basketball" and both mascots searched, 17 were
+            # attributed, 9 at home (run 50507615891).
+            _college_team(
+                "texas-tech-red-raiders-womens-basketball",
+                "Texas Tech",
+                "Red Raiders",
+                search_names=("Texas Tech Women's Basketball",),
+                other_mascots=("Lady Raiders",),
+            ),
             _college_team("ucf-knights-womens-basketball", "UCF", "Knights"),
             _college_team("utah-utes-womens-basketball", "Utah", "Utes"),
             _college_team("west-virginia-mountaineers-womens-basketball", "West Virginia", "Mountaineers"),
