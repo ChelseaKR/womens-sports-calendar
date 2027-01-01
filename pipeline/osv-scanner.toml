@@ -3,6 +3,17 @@
 # an expiry, and a VEX statement in vex.cdx.json. An expired entry stops
 # suppressing and the gate fails again, which forces the quarterly review.
 #
-# No waivers are active. The extract-zip waivers (GHSA-7pqw-9j4j-h8q3,
-# GHSA-jmr9-qjv8-65gv) were removed once puppeteer 25 dropped extract-zip
-# from package-lock.json.
+# glob 7.2.3 reaches this repository only as a development dependency
+# (pa11y-ci 5.0.0 -> globby 7.1.1 -> glob ^7). The advisory's only fix is
+# glob 14.0.6, and globby 7 cannot use it: glob 9 and later dropped the
+# `nonull` option pa11y-ci relies on, so globby returns no URLs and the
+# accessibility sweep would test nothing. The advisory's bug is in glob 9+
+# src/ignore.ts, which pastes the root/cwd path into an absolute `ignore`
+# pattern; glob 7 has no such code, and pa11y-ci passes no `ignore` and no
+# negated pattern (the Makefile passes plain http:// URLs). Recheck when
+# pa11y-ci moves off globby 7.
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"  # glob absolute ignore pattern bypass when root/cwd contains braces
+ignoreUntil = 2027-03-18T00:00:00Z
+reason = "Not affected: the bug is in glob 9+ src/ignore.ts; glob 7.2.3 (dev-only, pa11y-ci -> globby 7) has no such code and is never given an ignore pattern. The fix (glob 14) breaks pa11y-ci's URL list. See pipeline/vex.cdx.json."
