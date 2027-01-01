@@ -9,8 +9,13 @@
     "puppeteer": "25.16.0"
   },
   "overrides": {
-    "basic-ftp": "6.2.1",
+    "@isaacs/nonrecursive-glob-match": "^1.1.11",
+    "basic-ftp": "6.2.6",
     "css-what": "8.1.0",
-    "minimatch": "11.0.10"
+    "domutils": "4.1.2",
+    "minimatch": "^11.0.25",
+    "parse5": "8.1.1",
+    "semver": "7.8.6",
+    "ws": "8.23.4"
   }
 }
